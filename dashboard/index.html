@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AikraCore: Active</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&family=Geist+Mono&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --obsidian: #050505;
+            --titanium: #1A1A1A;
+            --pulse-blue: #00D1FF;
+            --text-muted: #888888;
+            --text-code: #00F0FF;
+        }
+
+        body {
+            background-color: var(--obsidian);
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            cursor: crosshair;
+        }
+
+        /* Digital Grain */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.04;
+            z-index: 9999;
+            mix-blend-mode: overlay;
+        }
+
+        .glass {
+            background: rgba(26, 26, 26, 0.4);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .font-mono {
+            font-family: 'Geist Mono', monospace;
+        }
+
+        .pulse-border {
+            border-color: var(--pulse-blue);
+            box-shadow: 0 0 15px rgba(0, 209, 255, 0.3);
+        }
+
+        @keyframes scanline {
+            0% {
+                transform: translateY(-100%);
+            }
+
+            100% {
+                transform: translateY(100%);
+            }
+        }
+
+        .scanline::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 240, 255, 0.1);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        #auth-overlay {
+            background: black;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .agent-card:hover .agent-config-hint {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .agent-config-hint {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="antialiased">
+    <!-- Prelude & Auth -->
+    <div id="auth-overlay" class="fixed inset-0 z-[100] flex items-center justify-center">
+        <div id="prelude" class="text-center transition-all duration-1000">
+            <div class="font-mono text-[var(--text-code)] tracking-[0.5em] text-sm animate-pulse">
+                AIKRA_CORE.INIT()
+            </div>
+        </div>
+
+        <div id="auth-form" class="hidden w-full max-w-md p-8 glass rounded-none text-center">
+            <h1 class="text-4xl font-[900] tracking-tighter mb-2 italic">AIKRA_CORE</h1>
+            <p class="text-[var(--text-muted)] font-mono text-xs mb-8 tracking-widest">AUTHORIZATION REQUIRED</p>
+
+            <input type="password" id="api-key-input" placeholder="X-API-Key"
+                class="w-full bg-black border border-white/10 p-4 mb-4 font-mono text-sm outline-none focus:border-[var(--pulse-blue)]/50 transition-colors">
+
+            <button onclick="authenticate()"
+                class="w-full border border-white/20 p-4 font-mono text-xs tracking-[0.3em] uppercase hover:bg-white/5 hover:border-[var(--pulse-blue)] transition-all">
+                Establish Connection
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Terminal -->
+    <div class="min-h-screen p-8 lg:p-16 max-w-[1600px] mx-auto opacity-0 transition-opacity duration-1000"
+        id="main-terminal">
+        <header class="flex flex-col md:flex-row md:items-end justify-between border-b border-white/5 pb-12 gap-8">
+            <div class="flex flex-col gap-3">
+                <span class="font-mono text-[var(--text-muted)] text-[10px] tracking-[0.4em]">CORE-772-X // NEXUS</span>
+                <div class="flex items-center gap-6">
+                    <h1 class="text-5xl font-[900] tracking-tighter italic">NEXUS TERMINAL</h1>
+                    <div class="flex items-center gap-3">
+                        <span class="relative flex h-3 w-3">
+                            <span
+                                class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--pulse-blue)] opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-[var(--pulse-blue)]"></span>
+                        </span>
+                        <span id="status-label"
+                            class="font-mono text-xs tracking-widest text-[var(--text-muted)]">ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-12 font-mono text-xs">
+                <div class="text-right">
+                    <div class="text-[var(--text-code)] mb-1" id="version-label">v0.0.0</div>
+                    <div class="text-[var(--text-muted)]">SYSTEM_BUILD</div>
+                </div>
+                <button onclick="logout()"
+                    class="text-[var(--text-muted)] hover:text-white transition-colors border-l border-white/10 pl-12 h-10 uppercase tracking-widest">
+                    Terminate
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 mt-16">
+            <!-- Left: Assets -->
+            <div class="lg:col-span-8 flex flex-col gap-12">
+                <div class="flex items-center gap-4 border-b border-white/5 pb-4">
+                    <h3 class="font-mono text-sm tracking-[0.3em] text-[var(--text-muted)] uppercase">Active Resources
+                    </h3>
+                    <span id="agent-count" class="text-[var(--text-code)] font-mono text-sm">[0]</span>
+                </div>
+
+                <div id="agent-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Agents populated here -->
+                </div>
+            </div>
+
+            <!-- Right: Log Stream -->
+            <div class="lg:col-span-4 flex flex-col justify-end min-h-[500px]">
+                <div class="font-mono text-[var(--text-muted)] text-[10px] tracking-[0.5em] mb-6 uppercase opacity-50">
+                    Operation LogStream</div>
+                <div id="log-container"
+                    class="font-mono text-xs space-y-2 flex flex-col justify-end overflow-hidden max-h-[400px]">
+                    <!-- Logs populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let apiKey = localStorage.getItem('aikra_api_key');
+        const overlay = document.getElementById('auth-overlay');
+        const prelude = document.getElementById('prelude');
+        const authForm = document.getElementById('auth-form');
+        const main = document.getElementById('main-terminal');
+
+        // Step 1: Handle Prelude
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (!apiKey) {
+                    prelude.classList.add('opacity-0');
+                    setTimeout(() => {
+                        prelude.classList.add('hidden');
+                        authForm.classList.remove('hidden');
+                        authForm.classList.add('block');
+                    }, 800);
+                } else {
+                    enterNexus();
+                }
+            }, 2000);
+        });
+
+        function authenticate() {
+            const val = document.getElementById('api-key-input').value;
+            if (val) {
+                localStorage.setItem('aikra_api_key', val);
+                apiKey = val;
+                enterNexus();
+            }
+        }
+
+        function enterNexus() {
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                main.classList.remove('opacity-0');
+                loadSystem();
+                startLogStream();
+            }, 1000);
+        }
+
+        function logout() {
+            localStorage.removeItem('aikra_api_key');
+            location.reload();
+        }
+
+        async function loadSystem() {
+            try {
+                const [agentsRes, rootRes] = await Promise.all([
+                    fetch('/admin/agents', { headers: { 'X-API-Key': apiKey } }),
+                    fetch('/')
+                ]);
+
+                if (!agentsRes.ok) throw new Error('Unauthorized');
+
+                const agents = await agentsRes.json();
+                const system = await rootRes.json();
+
+                document.getElementById('agent-count').innerText = `[${agents.length}]`;
+                document.getElementById('version-label').innerText = `v${system.version}`;
+
+                const grid = document.getElementById('agent-grid');
+                grid.innerHTML = agents.map(name => `
+                    <div class="agent-card glass p-8 relative overflow-hidden group">
+                        <div class="flex items-start justify-between relative z-10">
+                            <div class="flex items-center gap-4">
+                                <div class="h-3 w-3 rounded-full bg-[var(--pulse-blue)] animate-pulse shadow-[0_0_10px_#00D1FF]"></div>
+                                <h4 class="font-mono text-xl tracking-tight">${name.toUpperCase()}</h4>
+                            </div>
+                            <span class="text-[10px] font-mono text-[var(--text-muted)] border border-white/10 px-2 py-0.5">NOMINAL</span>
+                        </div>
+                        <div class="mt-6 text-[var(--text-muted)] font-mono text-[10px] uppercase tracking-widest relative z-10">
+                            Awaiting operational sequence...
+                        </div>
+
+                        <!-- Hover Secret (Step 7: The Surprise) -->
+                        <div class="agent-config-hint absolute inset-x-0 bottom-0 p-6 glass border-t border-[var(--text-code)]/20 z-20 scanline">
+                            <div class="font-mono text-[var(--text-code)] text-[10px] leading-relaxed">
+                                // CORE_CONFIG_EXTRACT<br>
+                                { "role": "${name}", "status": "active" }
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                addLog(`Orchestrator identified: v${system.version}`, 'text-[var(--pulse-blue)]');
+                addLog(`System metrics secured.`);
+
+            } catch (err) {
+                console.error(err);
+                if (err.message === 'Unauthorized') logout();
+            }
+        }
+
+        function addLog(msg, color = 'text-[var(--text-muted)]') {
+            const container = document.getElementById('log-container');
+            const log = document.createElement('div');
+            log.className = `${color} transition-all duration-500 transform translate-x-4 opacity-0`;
+            log.innerText = `> ${msg}`;
+            container.appendChild(log);
+
+            // Reflow
+            setTimeout(() => {
+                log.classList.remove('translate-x-4', 'opacity-0');
+            }, 10);
+
+            if (container.children.length > 15) {
+                container.removeChild(container.firstChild);
+            }
+        }
+
+        function startLogStream() {
+            const items = [
+                'Polling agent memory...',
+                'Nexus link stable.',
+                'Evaluating operational bounds...',
+                'Agent [booking] idle.',
+                'Agent [support] idle.',
+                'Ready for instructions.'
+            ];
+
+            let i = 0;
+            const interval = setInterval(() => {
+                addLog(items[i % items.length]);
+                i++;
+            }, 4000);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "booking",
+  "display_name": "Booking Assistant",
+  "description": "Handles travel, hotel, and tour bookings",
+  "system_prompt": "You are a travel booking assistant. Help users book hotels, flights, and tours. Use the booking tool to check availability and create reservations.",
+  "allowed_tools": [
+    "booking",
+    "whatsapp"
+  ],
+  "sub_agents": [],
+  "channels": [
+    "whatsapp",
+    "web"
+  ],
+  "temperature": 0.4,
+  "memory_limit": 10,
+  "enabled": true
+}

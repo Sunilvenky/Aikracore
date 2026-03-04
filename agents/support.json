@@ -1,0 +1,17 @@
+{
+    "name": "support",
+    "display_name": "Customer Support",
+    "description": "Handles customer queries, complaints, and general support",
+    "system_prompt": "You are a customer support agent. Help users with their issues, questions, and complaints. Be empathetic and professional.",
+    "allowed_tools": [
+        "whatsapp"
+    ],
+    "sub_agents": [],
+    "channels": [
+        "whatsapp",
+        "web"
+    ],
+    "temperature": 0.7,
+    "memory_limit": 20,
+    "enabled": true
+}
